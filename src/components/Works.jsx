@@ -1,271 +1,169 @@
-import React, { useState, useEffect } from 'react';
-import { createPortal } from 'react-dom';
-import { Github, ExternalLink, X } from 'lucide-react';
+import { useEffect, useState } from 'react'
+import { ArrowUpRight, ArrowRight, Check, Github, ArrowLeft, Maximize2 } from 'lucide-react'
+import { categories } from '../data'
+import { usePage } from '../locale'
+import Cv from './Cv'
 
-export default function Works() {
-  const [filter, setFilter] = useState('all');
-  const [selectedProject, setSelectedProject] = useState(null);
+const filters = [...categories, 'live']
+
+function getCategory() {
+  if (typeof location === 'undefined') return categories[0]
+  const value = new URLSearchParams(location.search).get('kategori')
+  return filters.find(item => item.toLowerCase() === value) || categories[0]
+}
+
+function matches(project, category) {
+  if (category === 'live') return Boolean(project.demoUrl)
+  return category === categories[0] || category === project.category
+}
+
+function Demo({ project }) {
+  const { t } = usePage()
+  if (!project.demoUrl) return null
+  return <a href={project.demoUrl} className="button demo" target="_blank" rel="noopener noreferrer"
+    aria-label={t('Visit website for ' + project.title + ' (new tab)', 'Buka situs ' + project.title + ' (tab baru)')}>
+    {t('Visit website', 'Buka situs')} <ArrowUpRight />
+  </a>
+}
+
+function Picture({ project, detail = false, preview = false }) {
+  const [failed, setFailed] = useState(false)
+  if (failed) return detail ? <p className="missing">{project.alt}</p> : null
+  const { cover, alt } = project
+  return <picture>
+    {!detail && !preview && <source media="(min-width: 768px)" srcSet={cover + '-portrait.webp'} />}
+    <img src={cover + (detail ? '.webp' : '-wide.webp')} alt={alt}
+      srcSet={detail
+        ? cover + '-small.webp 680w, ' + cover + '.webp 1360w'
+        : cover + '-mobile.webp 432w, ' + cover + '-wide.webp 864w'}
+      sizes={detail ? '(min-width: 1024px) 580px, (min-width: 840px) 780px, calc(100vw - 40px)'
+        : '(min-width: 768px) 570px, calc(100vw - 40px)'}
+      fetchPriority={detail ? 'high' : 'auto'}
+      width={detail ? 1360 : 864} height={detail ? 900 : 648}
+      loading={detail ? 'eager' : 'lazy'} onError={() => setFailed(true)} />
+  </picture>
+}
+
+function remember(event) {
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+  history.replaceState({ card: event.currentTarget.id, y: window.scrollY }, '')
+}
+
+export default function Works({ preview = false }) {
+  const { t, nav, urls, catalog } = usePage()
+  const [active, setActive] = useState(preview ? 'live' : getCategory)
+  const filtered = catalog.filter(p => matches(p, active))
+  const names = { Semua: t('All', 'Semua'), Keamanan: t('Security', 'Keamanan'), live: t('Live sites', 'Situs aktif') }
+  const label = category => names[category] || category
 
   useEffect(() => {
-    if (selectedProject) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = 'unset';
+    if (preview) return
+    function sync() { setActive(getCategory()) }
+    window.addEventListener('popstate', sync)
+    return () => window.removeEventListener('popstate', sync)
+  }, [preview])
+
+  useEffect(() => {
+    if (!preview && active === categories[0] && new URLSearchParams(location.search).has('kategori')) {
+      history.replaceState(history.state, '', urls.projects + location.hash)
     }
-    return () => {
-      document.body.style.overflow = 'unset';
-    };
-  }, [selectedProject]);
+  }, [active, preview, urls])
 
-  useEffect(() => {
-    const handleKeyDown = (e) => {
-      if (e.key === 'Escape') {
-        setSelectedProject(null);
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, []);
+  function select(category) {
+    const query = category === categories[0] ? '' : '?kategori=' + category.toLowerCase()
+    history.replaceState(null, '', urls.projects + query)
+    setActive(category)
+  }
 
-  const projects = [
-    {
-      title: 'MVBT UMM Activity Manager',
-      category: 'Mobile App • 2024',
-      filterType: 'mobile',
-      imgSrc: '/neo_capital.png',
-      githubLink: 'https://github.com/dafanusa/mvbt-umm-aplikasi.git',
-      demoLink: '#',
-      description: 'A dedicated mobile application designed for student activity management at Universitas Muhammadiyah Malang. Streamlines check-ins, event coordination, and feedback mechanisms for students and administrators.',
-      features: [
-        'Real-time student activity and event check-in via QR Code scan.',
-        'Push notification system for upcoming events and announcements.',
-        'Offline syncing capability for network-resilient local check-ins.',
-        'Analytical dashboard for student council to monitor active engagement.'
-      ],
-      tech: ['Kotlin', 'Android SDK', 'SQLite', 'Retrofit API', 'Firebase Messaging'],
-    },
-    {
-      title: 'Tourism Information Portal',
-      category: 'Web Dev • 2023',
-      filterType: 'web',
-      imgSrc: '/vogue_hub.png',
-      githubLink: 'https://github.com/Hanpukssss/portalWisata.git',
-      demoLink: '#',
-      description: 'An interactive tourism portal promoting local destinations, listing accommodation, mapping routes, and allowing users to leave verified reviews and share personal travel stories.',
-      features: [
-        'Dynamic map integration showcasing tourist hotspots and directions.',
-        'Search and filter functionality by location, budget, and activities.',
-        'User-generated reviews, rating metrics, and bookmark/wishlist capability.',
-        'Content management system (CMS) for local admin dashboard management.'
-      ],
-      tech: ['React', 'Vite', 'Tailwind CSS', 'Node.js', 'Express', 'MongoDB'],
-    },
-    {
-      title: 'Village Information Website',
-      category: 'Web Dev • 2023',
-      filterType: 'web',
-      imgSrc: '/desa_pesing_homepage.png',
-      githubLink: 'https://github.com/Hanpukssss/website-desa.git',
-      demoLink: 'https://pesing.my.id',
-      description: 'A responsive administrative and public information portal for local village administration. Designed to digitize administrative paperwork requests, news posts, and resident data registry access.',
-      features: [
-        'Online administrative request submission with status tracking.',
-        'Village announcement board and local news publication engine.',
-        'Demographics and registry charts dashboard for public data transparency.',
-        'Multi-role access for residents, village staff, and system admin.'
-      ],
-      tech: ['PHP', 'Laravel', 'Bootstrap 5', 'MySQL', 'ChartJS'],
-    },
-    {
-      title: 'Inventory Management System',
-      category: 'Web Dev • 2022',
-      filterType: 'web',
-      imgSrc: '/inventory_system.png',
-      githubLink: 'https://github.com/Hanpukssss/manajemenStok.git',
-      demoLink: '#',
-      description: 'A robust stock management solution designed for tracking inventory levels, suppliers, stock arrivals, and sales forecasts to prevent over-stocking and supply depletion.',
-      features: [
-        'Real-time stock alert thresholds triggering automated warnings.',
-        'Supplier management portal and incoming order logging.',
-        'Detailed analytical charts showing sales and inventory value curves.',
-        'PDF invoice and receipt generation for transactions.'
-      ],
-      tech: ['JavaScript', 'Express.js', 'EJS Templates', 'MongoDB', 'CSS3 Grid'],
-    },
-  ];
-
-  const filteredProjects = projects.filter(
-    (p) => filter === 'all' || p.filterType === filter
-  );
-
-  return (
-    <section className="section works-section" id="works">
-      <div className="container">
-        <div className="works-header reveal">
-          <div className="works-headline">
-            <h2>Selected Works</h2>
-            <p>A curated collection of projects that define my development journey.</p>
-          </div>
-          <a
-            href="https://github.com/Hanpukssss?tab=repositories"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="works-link"
-          >
-            VIEW ALL PROJECTS
-          </a>
-        </div>
-
-        {/* Project Filters */}
-        <div className="filter-container reveal">
-          <button
-            className={`filter-btn ${filter === 'all' ? 'active' : ''}`}
-            onClick={() => setFilter('all')}
-          >
-            All Projects
-          </button>
-          <button
-            className={`filter-btn ${filter === 'web' ? 'active' : ''}`}
-            onClick={() => setFilter('web')}
-          >
-            Web Development
-          </button>
-          <button
-            className={`filter-btn ${filter === 'mobile' ? 'active' : ''}`}
-            onClick={() => setFilter('mobile')}
-          >
-            Mobile App
-          </button>
-        </div>
-
-        <div className="works-grid">
-          {filteredProjects.map((project, idx) => (
-            <div
-              key={project.title}
-              className={`work-card reveal delay-${(idx % 4) + 1}`}
-              onClick={() => setSelectedProject(project)}
-              style={{ cursor: 'pointer' }}
-            >
-              <div className="work-img-container">
-                <img
-                  src={project.imgSrc}
-                  alt={project.title}
-                  className="work-img"
-                  loading="lazy"
-                />
-                <div className="work-overlay">
-                  <div className="work-info">
-                    <span className="work-category">{project.category}</span>
-                    <h3 className="work-title">{project.title}</h3>
-                    <div
-                      className="work-links"
-                      style={{ display: 'flex', gap: '12px', marginTop: '16px' }}
-                    >
-                      <a
-                        href={project.githubLink}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="work-action-btn"
-                        onClick={(e) => e.stopPropagation()}
-                      >
-                        <Github size={14} />
-                        Code
-                      </a>
-                      {project.demoLink !== '#' && (
-                        <a
-                          href={project.demoLink}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="work-action-btn"
-                          onClick={(e) => e.stopPropagation()}
-                        >
-                          <ExternalLink size={14} />
-                          {project.title === 'Village Information Website' ? 'Website' : 'Demo'}
-                        </a>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
+  const Title = preview ? 'h3' : 'h2'
+  return <section className={preview ? 'wrap block featured' : 'wrap page'} id="proyek">
+    {preview ? <div className="section-top">
+      <h2>{t('Live projects', 'Proyek web')}<span>.</span></h2>
+      <a className="text-link" href={urls.projects}>
+        {t('View all ' + catalog.length + ' projects', 'Lihat semua proyek (' + catalog.length + ')')} <ArrowRight />
+      </a>
+    </div> : <>
+      <h1>{nav.projects}<span>.</span></h1>
+      <div role="group" aria-label={t('Filter projects', 'Filter proyek')} className="filters">
+        {filters.map(category => <button key={category} aria-pressed={active === category} onClick={() => select(category)}>
+          {active === category && <Check />} {label(category)} <span>({catalog.filter(p => matches(p, category)).length})</span>
+        </button>)}
       </div>
-
-      {/* Project Detail Modal Overlay */}
-      {selectedProject && createPortal(
-        <div className="modal-overlay" onClick={() => setSelectedProject(null)}>
-          <div className="modal-content" onClick={(e) => e.stopPropagation()}>
-            <button
-              className="modal-close-btn"
-              onClick={() => setSelectedProject(null)}
-              aria-label="Close modal"
-            >
-              <X size={18} />
-            </button>
-            <div className="modal-body">
-              <div className="modal-img-container">
-                <img
-                  src={selectedProject.imgSrc}
-                  alt={selectedProject.title}
-                  className="modal-img"
-                />
-              </div>
-              <div className="modal-meta">
-                <div className="modal-title-group">
-                  <span className="modal-category">{selectedProject.category}</span>
-                  <h2 className="modal-title">{selectedProject.title}</h2>
-                </div>
-                <div className="modal-links">
-                  <a
-                    href={selectedProject.githubLink}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="btn-primary"
-                    style={{ padding: '8px 16px', fontSize: '13px', display: 'inline-flex', alignItems: 'center', gap: '6px' }}
-                  >
-                    <Github size={14} />
-                    Code
-                  </a>
-                  {selectedProject.demoLink !== '#' && (
-                    <a
-                      href={selectedProject.demoLink}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="btn-secondary"
-                      style={{ padding: '8px 16px', fontSize: '13px', display: 'inline-flex', alignItems: 'center', gap: '6px' }}
-                    >
-                      <ExternalLink size={14} />
-                      {selectedProject.title === 'Village Information Website' ? 'Website Resmi' : 'Website'}
-                    </a>
-                  )}
-                </div>
-              </div>
-
-              <p className="modal-description">{selectedProject.description}</p>
-
-              <h3 className="modal-section-title">Key Features</h3>
-              <ul className="modal-features-list">
-                {selectedProject.features.map((feat, i) => (
-                  <li key={i} className="modal-feature-item">
-                    {feat}
-                  </li>
-                ))}
-              </ul>
-
-              <h3 className="modal-section-title">Technologies</h3>
-              <div className="modal-tech-list">
-                {selectedProject.tech.map((t, i) => (
-                  <span key={i} className="tag">
-                    {t}
-                  </span>
-                ))}
-              </div>
-            </div>
+      <p role="status" className="sr">{filtered.length} {t('results for', 'proyek untuk kategori')} {label(active)}</p>
+    </>}
+    <div className="grid">
+      {filtered.map(p => <article className="card" key={p.slug}>
+        <Picture project={p} preview={preview} />
+        <div className="card-content">
+          <p className="category">{preview ? p.stack.slice(0, 3).join(' · ') : label(p.category)}</p>
+          <Title>{p.title}</Title>
+          <div className="links">
+            <a className="detail-link" href={p.url} id={'kartu-' + p.slug} onClick={remember}
+              aria-label={t('View details for ', 'Lihat detail ') + p.title}>
+              {t('View details', 'Lihat detail')} <ArrowRight />
+            </a>
+            <Demo project={p} />
           </div>
-        </div>,
-        document.body
-      )}
-    </section>
-  );
+        </div>
+      </article>)}
+    </div>
+    {!filtered.length && <div>
+      <p>{t('No projects in this category yet.', 'Belum ada proyek di kategori ini')}</p>
+      <button className="button" onClick={() => select(categories[0])}>{t('Show all', 'Tampilkan semua')}</button>
+    </div>}
+  </section>
+}
+
+export function Detail() {
+  const { t, urls, project } = usePage()
+  function goBack(event) {
+    if (!document.referrer || history.length < 2) return
+    const from = new URL(document.referrer)
+    if (from.origin === location.origin && [urls.home, urls.projects].includes(from.pathname) &&
+        !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+      event.preventDefault()
+      history.back()
+    }
+  }
+
+  return <article className="wrap detail">
+    <a className="back" href={urls.projects} onClick={goBack}><ArrowLeft /> {t('Back to projects', 'Kembali ke proyek')}</a>
+    <div className="detail-top">
+      <div>
+        <p className="eyebrow">{project.category === 'Keamanan' ? t('Security', 'Keamanan') : project.category}</p>
+        <h1>{project.title}</h1>
+        <p className="summary">{project.summary}</p>
+        <div className="links">
+          <Demo project={project} />
+          {project.repoUrl && <a className="button" href={project.repoUrl} target="_blank" rel="noopener noreferrer"
+            aria-label={t('Source code for ' + project.title + ' (new tab)', 'Kode sumber ' + project.title + ' (tab baru)')}>
+            <Github /> {t('Source code', 'Kode sumber')}</a>}
+        </div>
+        {project.note && <p className="note">{project.note}</p>}
+      </div>
+      <figure>
+        <a className="enlarge" href={project.cover + '.webp'} target="_blank" rel="noopener noreferrer"
+          aria-label={t('Enlarge ' + project.title + ' image (new tab)', 'Perbesar gambar ' + project.title + ' (tab baru)')}>
+          <Picture project={project} detail /><Maximize2 />
+        </a>
+        <figcaption>{project.caption}</figcaption>
+      </figure>
+    </div>
+    <div className="detail-body">
+      <div>
+        <h2>{t('The problem', 'Masalah pengguna')}</h2><p>{project.problem}</p>
+        <h2>{t('My role', 'Peran saya')}</h2><p>{project.contribution}</p>
+      </div>
+      <div>
+        <h2>{t('Key features', 'Fitur utama')}</h2>
+        <ul>{project.features.map(text => <li key={text}>{text}</li>)}</ul>
+        <h2>{t('Technology', 'Teknologi')}</h2>
+        <ul className="stack">{project.stack.map(item => <li key={item}>{item}</li>)}</ul>
+      </div>
+    </div>
+    <div className="actions">
+      <a className="button primary" href={urls.contact}>{t('Contact me', 'Hubungi saya')} <ArrowUpRight /></a>
+      <Cv />
+    </div>
+  </article>
 }
