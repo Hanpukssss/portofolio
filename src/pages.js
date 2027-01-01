@@ -14,7 +14,7 @@ const labels = {
 const englishProfile = {
   ...profile,
   role: 'Web & Mobile Developer',
-  summary: 'I study Informatics at Universitas Muhammadiyah Malang and build web and mobile apps with Laravel and Flutter.',
+  summary: 'I’m an Informatics student at UMM. I build apps that make everyday tasks easier, and I’m exploring how to protect the people who use them.',
   introduction: [
     'I work on both the interfaces people use and the databases behind them. I built the village website for Desa Pesing and worked with a team on a scheduling app for the MVBT UMM volleyball club.',
     'I’m now studying cybersecurity. Outside the classroom, I’m active in UMM’s Informatics Student Association (HMIF), and I’ve interned with the data team at Diskominfo Kota Batu.',

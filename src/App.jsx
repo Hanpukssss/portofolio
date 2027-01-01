@@ -1,4 +1,4 @@
-import { useLayoutEffect } from 'react'
+import { useEffect, useLayoutEffect } from 'react'
 import Header from './components/Header'
 import Hero from './components/Hero'
 import About from './components/About'
@@ -14,11 +14,28 @@ function restorePosition() {
   const card = state?.card && document.getElementById(state.card)
   if (card) {
     card.focus({ preventScroll: true })
-    window.scrollTo(0, state.y)
+    window.scrollTo({ top: state.y, behavior: 'instant' })
     history.replaceState(null, '')
   } else if (location.hash) {
-    document.getElementById(location.hash.slice(1))?.scrollIntoView()
+    document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: 'instant' })
   }
+}
+
+// Only animate an entry once. Content stays visible without the observer or JavaScript.
+function observeSections() {
+  if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  const observer = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue
+      observer.unobserve(entry.target)
+      entry.target.classList.add('arrived')
+    }
+  })
+  const targets = '.about-preview > *, .featured .section-top, .grid > article, .timeline li, .facts > div, .detail-body > div, .detail .actions, footer .wrap'
+  document.querySelectorAll(targets).forEach(element => {
+    if (element.getBoundingClientRect().top >= window.innerHeight) observer.observe(element)
+  })
+  return () => observer.disconnect()
 }
 
 const sections = {
@@ -34,6 +51,7 @@ const sections = {
 export default function App({ pathname }) {
   const page = pages.get(pathname.replace(/\/$/, '') || '/') || notFound
   const Content = sections[page.key]
+  useEffect(observeSections, [])
 
   useLayoutEffect(() => {
     // Keep links from the previous single-page version working.

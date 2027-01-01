@@ -1,5 +1,11 @@
 # Pengujian portofolio
 
+## Penyesuaian foto, pengantar dan animasi
+
+Build lokal `index-C1M_zN9d.js` dan `index-BEFPYD74.css` lulus lint dan enam pengujian otomatis. Pengantar di kedua bahasa tidak menyebut Laravel atau Flutter.
+
+Di Chrome, komposisi foto diuji pada 320 × 650, 390 × 844, 768 × 960, 1024 × 720, 1280 × 586 dan 1440 × 900. Pada 1280 × 586, foto dan kedua tombol terlihat tanpa menggulir. Seluruh 30 halaman menjalankan animasi masuk tanpa gulir horizontal pada lebar 320 px. Pengujian interaksi mencakup animasi saat menggulir, filter situs aktif, sorotan kartu dan pemulihan fokus. Mode pengurangan gerakan diperiksa di delapan URL yang mewakili seluruh tipe halaman.
+
 ## Versi multihalaman dua bahasa
 
 Pratinjau lokal menggunakan build `index-9QKfinnW.js` dan `index-CgRXylAt.css`. Enam pengujian otomatis memeriksa metadata dan pasangan bahasa untuk 30 halaman, urutan profil sebelum proyek, tautan langsung dari beranda, galeri dan detail proyek, kategori, CV dan 404. Semua lulus. Keempat tujuan eksternal merespons HTTP 200.

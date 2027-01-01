@@ -91,7 +91,7 @@ export default function Works({ preview = false }) {
       </div>
       <p role="status" className="sr">{filtered.length} {t('results for', 'proyek untuk kategori')} {label(active)}</p>
     </>}
-    <div className="grid">
+    <div className="grid" key={active}>
       {filtered.map(p => <article className="card" key={p.slug}>
         <Picture project={p} preview={preview} />
         <div className="card-content">

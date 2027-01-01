@@ -21,7 +21,9 @@ export function Skills() {
         return <article key={title} className="skill">
           <Icon />
           <h2>{title}</h2>
-          <p>{(expanded ? items : items.slice(0, 3)).join(' · ')}</p>
+          <p>{items.slice(0, 3).join(' · ')}
+            {expanded && items.length > 3 && <span className="extra-skills"> · {items.slice(3).join(' · ')}</span>}
+          </p>
           <div className="links">
             {links.map(([label, url]) => <a key={label} href={url.startsWith('https:') ? url : urls.projects + '/' + url}>
               {label} <ArrowUpRight />

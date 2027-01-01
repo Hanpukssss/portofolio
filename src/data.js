@@ -2,7 +2,7 @@ export const site = 'https://portofolio-hanpuksss.vercel.app'
 export const profile = {
   name: 'Reyhan Yoga Pratama',
   role: 'Pengembang Web & Mobile',
-  summary: 'Saya mahasiswa Informatika di Universitas Muhammadiyah Malang. Saya membangun situs web dengan Laravel dan aplikasi mobile dengan Flutter.',
+  summary: 'Saya mahasiswa Informatika UMM. Saya merancang aplikasi untuk memudahkan kegiatan sehari-hari dan kini mendalami cara melindungi data penggunanya.',
   introduction: [
     'Saya mengembangkan aplikasi web dan mobile, mulai dari merancang antarmuka hingga mengelola basis data. Proyek saya antara lain situs informasi Desa Pesing dan aplikasi penjadwalan klub voli MVBT UMM yang saya bangun bersama tim.',
     'Saat ini saya mendalami keamanan siber. Di luar perkuliahan, saya aktif di HMIF UMM dan pernah magang di bagian data Diskominfo Kota Batu.',

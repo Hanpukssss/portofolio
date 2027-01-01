@@ -42,6 +42,9 @@ for (const lang of ['en', 'id']) {
 
   test(lang + ' – biography comes before the live projects', () => {
     assert.ok(home.includes('src="/reyhan.jpeg"'))
+    const intro = home.match(/<p class="summary">([^<]+)<\/p>/)?.[1]
+    assert.ok(intro)
+    assert.doesNotMatch(intro, /laravel|flutter/i)
     assert.ok(home.includes('Reyhan Yoga Pratama'))
     assert.ok(home.includes('Diskominfo Kota Batu'))
     assert.ok(home.indexOf('Diskominfo Kota Batu') < home.indexOf('id="proyek"'))

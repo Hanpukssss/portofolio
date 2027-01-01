@@ -1,0 +1,122 @@
+/* The resting state is defined in index.css, including when motion is disabled. */
+@keyframes lift-in {
+  from { opacity: .15; translate: 0 16px }
+  to { opacity: 1; translate: 0 0 }
+}
+@keyframes reveal-section {
+  from { opacity: .15; translate: 0 26px }
+  to { opacity: 1; translate: 0 0 }
+}
+@keyframes frame-in {
+  from { opacity: .35; scale: .96; translate: 0 12px }
+  to { opacity: 1; scale: 1; translate: 0 0 }
+}
+@keyframes draw-line {
+  from { scale: 0 1 }
+  to { scale: 1 1 }
+}
+@keyframes sparkle {
+  0%, 100% { scale: 1; rotate: 0deg }
+  32% { scale: .8; rotate: -12deg }
+  55% { scale: 1.1; rotate: 8deg }
+}
+@keyframes glow {
+  from { opacity: .3; scale: .94 }
+  to { opacity: .82; scale: 1.05 }
+}
+@keyframes accent {
+  from { background-position: 100% 50% }
+  to { background-position: 0% 50% }
+}
+@keyframes check-in {
+  from { opacity: .3; scale: .55; rotate: -18deg }
+  to { opacity: 1; scale: 1; rotate: 0deg }
+}
+@keyframes nudge {
+  0%, 65%, 100% { translate: 0 }
+  78% { translate: 0 4px }
+  91% { translate: 0 -1px }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root {
+    --ease-out: cubic-bezier(.22, .8, .27, 1);
+    scroll-behavior: smooth;
+  }
+  @view-transition { navigation: auto }
+  ::view-transition-group(*) { animation-duration: .22s }
+  header { view-transition-name: navigation }
+  header a svg, .button svg, .text-link svg, .detail-link svg, .back svg, footer a svg,
+  .brand img, .skill svg, .expand svg { transition: transform .2s var(--ease-out) }
+  .bar nav.open { animation: lift-in .24s var(--ease-out) }
+  nav [aria-current]::after, .eyebrow::before, .eyebrow::after {
+    transform-origin: left;
+    animation: draw-line .48s var(--ease-out) backwards;
+  }
+  @supports (animation-timeline: scroll()) {
+    header::after {
+      content: '';
+      position: absolute;
+      inset: auto 0 -1px;
+      height: 2px;
+      background: linear-gradient(90deg, #308b72, var(--mint));
+      transform-origin: left;
+      scale: 0 1;
+      animation: draw-line linear both;
+      animation-timeline: scroll(root);
+    }
+  }
+
+  /* A short entrance sequence leaves headings readable throughout. */
+  .identity > *, .intro > *, .page > h1, .page > .section-top, .filters, .grid > article,
+  .about-full > div:first-child, .timeline li, .facts > div, .detail-top > div,
+  .detail-body > div, .back, #kontak > *, .error > *, .extra-skills {
+    animation: lift-in .54s var(--ease-out) var(--delay, 0s) backwards;
+  }
+  .identity h1, .detail-top > div { --delay: .06s }
+  .identity .role, .filters, .page > .section-top, #kontak .summary { --delay: .12s }
+  .intro .summary, #kontak .email { --delay: .18s }
+  .intro .actions, #kontak .actions { --delay: .24s }
+  .portrait, .detail-top figure { animation: frame-in .65s var(--ease-out) .08s backwards }
+  .location { animation: lift-in .55s var(--ease-out) .38s backwards }
+  .spark { animation: sparkle 4.5s ease-in-out infinite }
+  .portrait::before { animation: glow 3.8s ease-in-out infinite alternate }
+  .hero .primary svg { animation: nudge 3.2s .6s ease-in-out infinite }
+  @supports (background-clip: text) {
+    .role {
+      background: linear-gradient(100deg, var(--mint) 35%, #e2fff4 50%, var(--mint) 65%) 100% 50% / 270% 100%;
+      background-clip: text;
+      color: transparent;
+      animation: lift-in .54s var(--ease-out) .12s backwards, accent 6s .7s ease-in-out infinite;
+    }
+  }
+
+  .grid > article, .timeline li, .facts > div { --delay: .09s }
+  :is(.grid, .timeline, .facts) > :nth-child(3n + 2) { --delay: .16s }
+  :is(.grid, .timeline, .facts) > :nth-child(3n) { --delay: .23s }
+  .detail-body > div:nth-child(2), .about-preview .story { --delay: .09s }
+  #root .arrived { animation: reveal-section .55s var(--ease-out) var(--delay, 0s) backwards }
+  .filters [aria-pressed=true] svg, .email .lucide-check { animation: check-in .28s var(--ease-out) }
+  .button:active, .filters button:active, .toggle:active { transform: scale(.97) }
+
+  @media (hover: hover) {
+    .brand:hover img { transform: rotate(-8deg) scale(1.06) }
+    .talk:hover svg, .demo:hover svg, .skill a:hover svg { transform: translate(2px, -2px) }
+    .text-link:hover svg, .detail-link:hover svg { transform: translateX(4px) }
+    .back:hover svg { transform: translateX(-4px) }
+    .cv a:hover svg { transform: translateY(3px) }
+    footer a:hover svg { transform: translateY(-3px) }
+    .skill { transition: transform .2s, border-color .2s }
+    .skill:hover { transform: translateY(-4px); border-color: #69edbb80 }
+    .skill:hover > svg { transform: rotate(-6deg) scale(1.12) }
+    .card, .enlarge { overflow: hidden }
+    .enlarge { border-radius: 18px }
+    .card img, .enlarge img { transition: transform .5s var(--ease-out) }
+    .card:hover img, .enlarge:hover img { transform: scale(1.045) }
+    .timeline li div::before { transition: box-shadow .2s, transform .2s }
+    .timeline li:hover div::before { transform: scale(1.16); box-shadow: 0 0 0 7px #184135, 0 0 24px #69edbb66 }
+  }
+}
+@media (forced-colors: active), print {
+  .role { background: none; color: inherit }
+}
